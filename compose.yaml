@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      DB_PATH: /data/app.sqlite3
+    ports: ['127.0.0.1:8000:8000']
+    volumes: ['db:/data']
+    depends_on: [qdrant, redis]
+    restart: on-failure
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    volumes: ['vectors:/qdrant/storage']
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ['memory:/data']
+volumes:
+  db:
+  vectors:
+  memory:
